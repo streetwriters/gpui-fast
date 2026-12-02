@@ -31,6 +31,7 @@ pub(crate) mod em_metrics;
 pub(crate) mod focus_reads;
 pub(crate) mod frame_fit;
 pub(crate) mod global_id;
+pub(crate) mod activation;
 pub(crate) mod glyphs;
 pub(crate) mod hitbox_transforms;
 pub(crate) mod idle_trim;

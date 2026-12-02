@@ -1290,6 +1290,10 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
         answers: &[PromptButton],
     ) -> Option<oneshot::Receiver<usize>>;
     fn activate(&self);
+    /// Raises the window with a notification's activation token; a platform without tokens just activates it.
+    fn activate_with_token(&self, token: String) {
+        crate::fast::activation::activate_with_token(self, token)
+    }
     /// Requests that the operating system draw attention to this window.
     fn request_attention(&self) {}
     fn is_active(&self) -> bool;

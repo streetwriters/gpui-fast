@@ -10,6 +10,8 @@
 pub(crate) mod composition;
 #[cfg(any(feature = "wayland", feature = "x11"))]
 pub(crate) mod gpu_resources;
+#[cfg(feature = "wayland")]
+pub(crate) mod wayland_activation;
 pub(crate) mod test_active;
 #[cfg(feature = "x11")]
 pub(crate) mod x11_focus;

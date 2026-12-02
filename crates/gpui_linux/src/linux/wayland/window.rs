@@ -1899,6 +1899,11 @@ impl PlatformWindow for WaylandWindow {
         }
     }
 
+    fn activate_with_token(&self, token: String) {
+        let state = self.borrow();
+        crate::fast::wayland_activation::activate_with_token(&state.globals, &state.surface, token)
+    }
+
     fn request_attention(&self) {}
 
     fn is_active(&self) -> bool {

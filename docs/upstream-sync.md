@@ -169,6 +169,10 @@ unchanged, and a new entry needs as good a reason.
   `PlatformHeadlessRenderer::render_scene_region_to_image` draw one region of
   a frame (the CPU renderer draws only that region; the defaults crop a whole
   frame), so an element screenshot need not draw the window.
+- `Window::activate_with_token` and `PlatformWindow::activate_with_token`
+  take the activation token a notification's click carries (the freedesktop
+  `ActivationToken` signal). Wayland passes it to `xdg_activation_v1.activate`;
+  other platforms, and the default, activate the window as `activate` does.
 - `crates/gpui/Cargo.toml` names this repository and sets `publish = false`.
 - Window composition, the API of
   [zed#62379](https://github.com/zed-industries/zed/pull/62379), which
