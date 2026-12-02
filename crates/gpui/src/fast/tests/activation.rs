@@ -22,4 +22,5 @@ fn activate_with_token_makes_the_window_active() {
     cx.update_window(first.into(), |_, window, _| window.activate_with_token("token".into()))
         .unwrap();
     assert_eq!(cx.test_platform.active_window(), Some(first_handle));
+    assert_eq!(crate::fast::activation::recorded_activation_tokens(), vec!["token".to_string()]);
 }
