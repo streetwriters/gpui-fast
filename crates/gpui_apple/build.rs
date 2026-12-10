@@ -4,11 +4,12 @@
 mod fast_rounded_clip_shader;
 
 fn main() {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    apple_build::run();
+    // The target's, not the host's: a Linux host cross-builds for macOS (with runtime_shaders, needing no Metal compiler)
+    if matches!(std::env::var("CARGO_CFG_TARGET_OS").as_deref(), Ok("macos" | "ios")) {
+        apple_build::run();
+    }
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod apple_build {
     #[cfg(not(feature = "runtime_shaders"))]
     use std::ffi::OsString;
