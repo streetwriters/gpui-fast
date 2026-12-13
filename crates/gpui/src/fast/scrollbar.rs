@@ -70,7 +70,12 @@ const MIN_THUMB: Pixels = px(24.);
 pub(crate) struct BarState {
     seen_offset: Option<Point<Pixels>>,
     last_active: Option<Instant>,
-    timer_for: Option<Instant>,
+    /// A hide timer is waiting; one at a time, however often the bar is
+    /// touched while it waits.
+    timer_pending: bool,
+    /// Whether the last frame painted the bar at all. A faded bar leaves
+    /// clicks to the content under it.
+    shown: bool,
     hover: Option<Axis>,
     drag: Option<Drag>,
 }
@@ -275,20 +280,27 @@ pub(crate) fn paint(
                 / settings.fade_duration.as_secs_f32()
         };
         if alpha >= 1. {
-            if st.timer_for != Some(last_active) {
-                st.timer_for = Some(last_active);
+            if !st.timer_pending {
+                st.timer_pending = true;
                 let wait = settings.hide_delay - elapsed + Duration::from_millis(1);
                 let view = target.view;
+                let state = state.clone();
                 window
                     .spawn(cx, async move |cx| {
                         cx.background_executor().timer(wait).await;
-                        cx.update(|_, cx| cx.notify(view)).ok();
+                        // The frame this asks for starts the next timer if the
+                        // bar was touched again meanwhile. A redraw, not a
+                        // notify: the content needn't render again, so a
+                        // scroll layer keeps compositing.
+                        state.borrow_mut().timer_pending = false;
+                        cx.update(|window, _| window.refresh()).ok();
                     })
                     .detach();
             }
         } else if alpha > 0. {
             window.request_animation_frame();
         }
+        st.shown = alpha > 0.;
         (alpha.clamp(0., 1.), st.drag)
     };
 
@@ -334,6 +346,7 @@ fn listen(state: &SharedBar, target: Target, geometries: Vec<Geometry>, window: 
             if phase != DispatchPhase::Bubble
                 || event.button != MouseButton::Left
                 || !hitbox.is_hovered(window)
+                || !state.borrow().shown
             {
                 return;
             }

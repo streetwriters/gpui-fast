@@ -5,7 +5,7 @@
 //! The bar is found as the quads painted in the thumb's colour, which the
 //! tests set to one nothing else uses.
 
-use std::time::Duration;
+use std::{cell::Cell, rc::Rc, time::Duration};
 
 use crate::{
     Background, Bounds, Context, Hsla, InteractiveElement as _, IntoElement, ListAlignment,
@@ -40,6 +40,11 @@ struct Page {
     /// The content's size.
     content: (f32, f32),
     hidden: Option<bool>,
+    /// The child fills the scroller's width instead of taking `content.0`,
+    /// so a bar that reserved room would narrow it.
+    fill_width: bool,
+    /// Left clicks that reached the child.
+    clicks: Rc<Cell<usize>>,
     handle: ScrollHandle,
     uniform: UniformListScrollHandle,
     state: ListState,
@@ -51,6 +56,8 @@ impl Page {
             kind,
             content,
             hidden: None,
+            fill_width: false,
+            clicks: Rc::default(),
             handle: ScrollHandle::new(),
             uniform: UniformListScrollHandle::new(),
             state: ListState::new(
@@ -69,18 +76,25 @@ impl Render for Page {
         let mut root = div().size_full();
         match self.kind {
             Kind::Div => {
+                let clicks = self.clicks.clone();
+                let child = div()
+                    .debug_selector(|| "child".into())
+                    .h(px(height))
+                    .on_mouse_down(MouseButton::Left, move |_, _, _| {
+                        clicks.set(clicks.get() + 1)
+                    });
+                let child = if self.fill_width {
+                    child.w_full()
+                } else {
+                    child.w(px(width))
+                };
                 let mut scroller = div()
                     .id("scroller")
                     .overflow_scroll()
                     .track_scroll(&self.handle)
                     .w(px(VIEWPORT * 2.))
                     .h(px(VIEWPORT))
-                    .child(
-                        div()
-                            .debug_selector(|| "child".into())
-                            .w(px(width))
-                            .h(px(height)),
-                    );
+                    .child(child);
                 if let Some(visible) = self.hidden {
                     scroller = scroller.scrollbars(visible);
                 }
@@ -264,6 +278,7 @@ fn the_bar_takes_no_layout_space(cx: &mut TestAppContext) {
     for hidden in [Some(true), Some(false)] {
         let mut page = Page::new(Kind::Div, (200., 300.));
         page.hidden = hidden;
+        page.fill_width = true;
         let (cx, ..) = open(cx, page, Some(settings()));
         let bars = thumbs(cx).len();
         assert_eq!(bars, usize::from(hidden == Some(true)));
@@ -374,4 +389,45 @@ fn the_bar_fades_out_and_hovering_brings_it_back(cx: &mut TestAppContext) {
     redraw(cx);
     assert_eq!(thumbs(cx).len(), 1, "hovering its strip shows it");
     let _: Point<Pixels> = point(px(0.), px(0.));
+}
+
+#[crate::test]
+fn a_faded_bar_leaves_clicks_to_the_content(cx: &mut TestAppContext) {
+    let page = Page::new(Kind::Div, (200., 300.));
+    let clicks = page.clicks.clone();
+    let (cx, handle, ..) = open(cx, page, Some(settings()));
+    let on_strip = point(px(197.), px(95.));
+    cx.simulate_mouse_down(on_strip, MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_up(on_strip, MouseButton::Left, Modifiers::default());
+    assert_eq!(clicks.get(), 0, "a shown bar takes the click");
+    close(-handle.offset().y, 100.);
+
+    handle.set_offset(point(px(0.), px(0.)));
+    cx.simulate_mouse_move(point(px(50.), px(50.)), None, Modifiers::default());
+    redraw(cx);
+    let defaults = ScrollbarSettings::default();
+    cx.executor()
+        .advance_clock(defaults.hide_delay + defaults.fade_duration + Duration::from_millis(50));
+    redraw(cx);
+    assert!(thumbs(cx).is_empty(), "faded");
+    cx.simulate_mouse_down(on_strip, MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_up(on_strip, MouseButton::Left, Modifiers::default());
+    assert_eq!(clicks.get(), 1, "the child under a faded bar gets the click");
+    close(-handle.offset().y, 0.);
+}
+
+#[crate::test]
+fn the_bar_hides_once_after_a_burst_of_scrolling(cx: &mut TestAppContext) {
+    let (cx, handle, ..) = open(cx, Page::new(Kind::Div, (200., 300.)), Some(settings()));
+    let defaults = ScrollbarSettings::default();
+    for step in 1..=20 {
+        handle.set_offset(point(px(0.), px(-(step as f32) * 5.)));
+        redraw(cx);
+        cx.executor().advance_clock(Duration::from_millis(50));
+    }
+    assert_eq!(thumbs(cx).len(), 1, "shown while scrolling");
+    cx.executor()
+        .advance_clock(defaults.hide_delay + defaults.fade_duration + Duration::from_millis(50));
+    crate::fast::ui_test::settle(cx);
+    assert!(thumbs(cx).is_empty(), "the hide timer repaints it away on its own");
 }
