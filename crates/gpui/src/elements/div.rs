@@ -2696,6 +2696,16 @@ impl Interactivity {
 
                                         f(&style, window, cx);
 
+                                        crate::fast::scrollbar::paint_div(
+                                            self,
+                                            element_state.as_mut(),
+                                            bounds,
+                                            hitbox,
+                                            &style,
+                                            window,
+                                            cx,
+                                        );
+
                                         if let Some(_hitbox) = hitbox {
                                             #[cfg(any(feature = "inspector", debug_assertions))]
                                             window.insert_inspector_hitbox(
@@ -3675,6 +3685,7 @@ pub struct InteractiveElementState {
     /// blur). `None` means no activation key is pending.
     pub(crate) pending_keyboard_down: Option<Rc<RefCell<Option<u64>>>>,
     pub(crate) scroll_offset: Option<Rc<RefCell<Point<Pixels>>>>,
+    pub(crate) scrollbar: Option<crate::fast::scrollbar::SharedBar>,
     pub(crate) ongoing_scroll: Option<Rc<RefCell<OngoingScroll>>>,
     pub(crate) active_tooltip: Option<Rc<RefCell<Option<ActiveTooltip>>>>,
     long_press_tooltip_active: Option<Rc<Cell<bool>>>,

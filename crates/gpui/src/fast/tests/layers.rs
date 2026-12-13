@@ -3787,8 +3787,10 @@ mod input {
         scroll_five_times(cx, window);
         // Hover the div around the rows until its tooltip shows.
         dispatch(cx, window, [mouse_move(point(px(150.), px(30.)), false)]);
+        // Past the tooltip's delay and the scroll bar's fade, whose animation
+        // frames keep the content off its layer while it runs.
         cx.executor()
-            .advance_clock(std::time::Duration::from_secs(1));
+            .advance_clock(std::time::Duration::from_secs(2));
         cx.run_until_parked();
         draw(cx, window);
         draw(cx, window);
