@@ -152,6 +152,11 @@ unchanged, and a new entry needs as good a reason.
   `fast::retained::ViewLayoutState` and `ViewPrepaintState`, opaque types, in
   place of `Option<AnyElement>`. `ViewElement` is `#[doc(hidden)]`, and the
   states are only ever handed back to it by GPUI.
+- Every scrolling `div`, `uniform_list` and `list` draws an overlay scroll bar
+  (`fast::scrollbar`), on by default. `gpui` exports `ScrollbarSettings` (a
+  global that sets the default, colours, width and fade timing), `Style` has a
+  `scrollbars` field and `Styled` a `scrollbars(bool)` method, which turn one
+  element's bar on or off.
 - `Scene` has a public `layers` field (`fast::layers::scene::SceneLayers`),
   and `gpui` exports `LayerKey`, `TileCoord`, `SceneLayers`, `LayerFrame`,
   `LayerContent` (a layer's content, in parts: one per row of a virtual
