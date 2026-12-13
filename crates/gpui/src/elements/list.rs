@@ -65,12 +65,13 @@ pub(crate) struct StateInner {
     pub(crate) last_padding: Option<Edges<Pixels>>,
     pub(crate) items: SumTree<ListItem>,
     pub(crate) scroll_anchor: Option<ScrollAnchor>,
-    alignment: ListAlignment,
+    pub(crate) alignment: ListAlignment,
     overdraw: Pixels,
     pub(crate) reset: bool,
     #[allow(clippy::type_complexity)]
     scroll_handler: Option<Box<dyn FnMut(&ListScrollEvent, &mut Window, &mut App)>>,
     scrollbar_drag_start_height: Option<Pixels>,
+    pub(crate) fast_scrollbar: crate::fast::scrollbar::SharedBar,
     pub(crate) measuring_behavior: ListMeasuringBehavior,
     item_measurement_ready: Option<Box<dyn Fn(usize, &App) -> bool>>,
     pub(crate) follow_state: FollowState,
@@ -325,6 +326,7 @@ impl ListState {
             scroll_handler: None,
             reset: false,
             scrollbar_drag_start_height: None,
+            fast_scrollbar: Default::default(),
             measuring_behavior: ListMeasuringBehavior::default(),
             item_measurement_ready: None,
             follow_state: FollowState::default(),
@@ -872,7 +874,7 @@ impl ListState {
 }
 
 impl StateInner {
-    fn max_scroll_offset(&self) -> Pixels {
+    pub(crate) fn max_scroll_offset(&self) -> Pixels {
         let bounds = self.last_layout_bounds.unwrap_or_default();
         let height = self
             .scrollbar_drag_start_height
@@ -1745,6 +1747,16 @@ impl Element for List {
             }
             crate::fast::layers::lists::end_paint_list(window, cx, &self.state);
         });
+
+        crate::fast::scrollbar::paint_list(
+            &self.state,
+            &self.style,
+            bounds,
+            &prepaint.hitbox,
+            current_view,
+            window,
+            cx,
+        );
     }
 }
 

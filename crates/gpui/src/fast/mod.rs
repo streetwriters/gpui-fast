@@ -57,6 +57,7 @@ pub(crate) mod rounded_clip_scene;
 pub(crate) mod scene;
 pub(crate) mod scene_effects;
 pub(crate) mod scroll_chain;
+pub(crate) mod scrollbar;
 pub(crate) mod splice;
 pub(crate) mod stats;
 pub(crate) mod tab_stops;

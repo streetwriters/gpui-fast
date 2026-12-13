@@ -125,6 +125,7 @@ pub use assets::*;
 pub use color::*;
 pub use element::*;
 pub use fast::clip_mask::ClipMask;
+pub use fast::scrollbar::ScrollbarSettings;
 pub use fast::erased_view::ErasedView;
 pub use elements::*;
 pub use executor::*;

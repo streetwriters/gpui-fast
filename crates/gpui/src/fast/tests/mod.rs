@@ -25,6 +25,7 @@ mod retained_bench;
 mod scene_order;
 mod scroll_chain;
 mod scroll_to_bottom;
+mod scrollbar;
 mod splice;
 mod splice_late_layout;
 mod support;

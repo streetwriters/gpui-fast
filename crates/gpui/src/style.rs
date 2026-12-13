@@ -221,6 +221,9 @@ pub struct Style {
     /// style property to limit the potential blast radius.
     pub restrict_scroll_to_axis: bool,
 
+    /// Whether a scroll container draws its `crate::fast::scrollbar`; `None` follows the app's setting.
+    pub scrollbars: Option<bool>,
+
     // Position properties
     /// What should the `position` value of this struct use as a base offset?
     pub position: Position,
@@ -782,6 +785,7 @@ impl Default for Style {
             fast_overflow_clips_corners: false,
             allow_concurrent_scroll: false,
             restrict_scroll_to_axis: false,
+            scrollbars: None, // crate::fast::scrollbar
             scrollbar_width: AbsoluteLength::default(),
             position: Position::Relative,
             inset: Edges::auto(),

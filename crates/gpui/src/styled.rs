@@ -61,6 +61,12 @@ pub trait Styled: Sized {
         self
     }
 
+    /// Shows or hides this element's overlay scroll bar (`fast::scrollbar`), on by default.
+    fn scrollbars(mut self, visible: bool) -> Self {
+        self.style().scrollbars = Some(visible);
+        self
+    }
+
     /// Clips hidden overflow to the element's rounded corners as well as its rectangle.
     fn overflow_clips_corners(mut self) -> Self {
         crate::fast::rounded_clip::clip_corners(self.style());
