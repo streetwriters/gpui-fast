@@ -3782,6 +3782,12 @@ mod input {
         if !crate::fast::layers::COMPILED {
             return;
         }
+        // The scroll bar fading out asks for animation frames, which keep the
+        // content off its layer; this is about tooltips.
+        cx.set_global(crate::ScrollbarSettings {
+            enabled: false,
+            ..Default::default()
+        });
         let page = input_page_with(cx, Some(ScrollHandle::new()), true);
         let window: AnyWindowHandle = page.into();
         scroll_five_times(cx, window);
